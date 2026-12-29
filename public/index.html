@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="app-token" content="__APP_TOKEN__"><title>译页 · 文献翻译</title>
+  <link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><img src="./icon.svg" alt="" width="36" height="36"><div><strong>译页</strong><span>PaperBridge</span></div></div>
+  <div class="workspace-label">我的阅读工作台</div>
+  <nav aria-label="主导航">
+    <button class="nav-item active" id="nav-translate"><span class="nav-symbol">▤</span>文献翻译</button>
+    <button class="nav-item" id="nav-history"><span class="nav-symbol">◷</span>翻译记录<span class="nav-count" id="job-count">0</span></button>
+    <button class="nav-item" id="nav-model"><span class="nav-symbol">⚙</span>模型设置</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="local-indicator"><i></i>文件保存在本机</div><p>让语言不再挡住<br>下一篇值得读的论文。</p><button class="about-button" id="about-button">开源引擎与使用说明</button></div>
+</aside>
+<main>
+  <header class="topbar"><span>工作台 <span class="breadcrumb">/</span> 文献翻译</span><button id="quit" class="text-button">退出程序</button></header>
+  <div class="content">
+    <div class="startup-notice" id="startup-notice" role="alert" hidden><strong id="startup-notice-title">请通过「译页.exe」启动</strong><p id="startup-notice-description">当前打开的是界面源文件。请返回上一级「译页」文件夹，双击「译页.exe」，在程序打开的窗口中使用翻译功能。</p><button id="reconnect-button" class="small-button" hidden>重新连接</button></div>
+    <div class="page-title"><div><h1>专注阅读，跨过语言。</h1><p>导入英文论文，获取保留版面的中文译文与双语 PDF。</p></div><button class="engine-pill" id="engine-pill"><span class="status-dot"></span><span id="engine-status">检查引擎中</span><span>⌄</span></button></div>
+    <section class="translation-grid" aria-label="新建翻译">
+      <div class="import-panel">
+        <div class="panel-heading"><h2>导入文献</h2><span>英文 → 简体中文</span></div>
+        <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+          <span class="upload-paper" aria-hidden="true"><span>PDF</span><b>＋</b></span>
+          <strong>将论文拖到这里</strong><span>或 <em>选择 PDF 文件</em></span><small>支持可复制文字的 PDF，单个文件最大 150 MB</small>
+        </label>
+        <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+        <div class="selected-file" id="selected-file" hidden>
+          <div class="file-heading"><span class="pdf-badge">PDF</span><div class="file-meta"><strong id="file-name"></strong><span id="file-info"></span></div><button class="icon-button" id="replace-file" title="更换文件" aria-label="更换文件">↺</button></div>
+          <div class="file-actions"><button class="text-button" id="preview-source">预览原文</button><span>文件已导入本机</span></div>
+        </div>
+        <div class="scan-note" id="scan-note" hidden>前几页未发现可提取的文字，可能是扫描件。建议先进行 OCR，再导入以获得更可靠的结果。</div>
+        <div class="options-row"><label for="page-range">翻译页码</label><input id="page-range" placeholder="全部页，或输入 1-5,8" autocomplete="off"><span id="page-count">未选择文件</span></div>
+        <div class="model-bar"><span class="model-symbol">译</span><div><strong id="current-model">Ollama 本地模型</strong><span id="current-model-detail">qwen3:8b · 无需 API Key</span></div><button class="small-button" id="change-model">切换模型</button></div>
+      </div>
+      <div class="output-panel">
+        <div class="panel-heading"><h2>输出排版</h2><span>图表与公式交给排版引擎处理</span></div>
+        <div class="layout-options" role="radiogroup" aria-label="输出排版">
+          <label class="layout-option"><input type="radio" name="layout" value="mono"><span class="layout-art mono-art"><span class="mini-page"><b>中文译文</b><i></i><i></i><i></i><i></i></span></span><span class="layout-name">中文译文<span class="radio-mark"></span></span><small>只输出中文 PDF</small></label>
+          <label class="layout-option"><input type="radio" name="layout" value="side" checked><span class="layout-art side-art"><span class="mini-page"><b>Original</b><i></i><i></i><i></i><i></i></span><span class="mini-page translated"><b>中文译文</b><i></i><i></i><i></i><i></i></span></span><span class="layout-name">左右双语<span class="radio-mark"></span></span><small>同页对照，适合电脑阅读</small></label>
+          <label class="layout-option"><input type="radio" name="layout" value="alternating"><span class="layout-art alternating-art"><span class="mini-page"><b>Original</b><i></i><i></i><i></i></span><span class="mini-page translated"><b>中文译文</b><i></i><i></i><i></i></span></span><span class="layout-name">原译交替<span class="radio-mark"></span></span><small>原文、译文依次分页</small></label>
+        </div>
+        <div class="output-note"><span>✓</span> 双语模式同时生成单独的中文译文 PDF</div>
+        <p class="checkbox-row">原文图表保留，复杂表格与公式建议核对</p>
+        <button class="primary-button start-button" id="start-button" disabled><span>开始翻译</span><span>↗</span></button>
+        <p class="start-note" id="start-note">先导入一篇论文，再开始翻译</p>
+      </div>
+    </section>
+    <section class="jobs-section" id="jobs-section" aria-labelledby="jobs-heading">
+      <div class="section-heading"><div><h2 id="jobs-heading">翻译任务</h2><span id="jobs-summary">历史结果会保存在这里</span></div><button class="text-button" id="refresh-jobs">刷新</button></div>
+      <div id="job-list" class="job-list"><div class="empty-state"><span class="empty-pages">▤</span><div><strong>从一篇想读的论文开始</strong><p>翻译进度、预览和 PDF 下载都会出现在这里。</p></div></div></div>
+    </section>
+    <footer><span>由 <a href="https://github.com/PDFMathTranslate/PDFMathTranslate-next" target="_blank" rel="noreferrer">PDFMathTranslate-next</a> 与 <a href="https://github.com/funstory-ai/BabelDOC" target="_blank" rel="noreferrer">BabelDOC</a> 驱动</span><span>本地模型无调用费 · 云端额度以服务商为准</span></footer>
+  </div>
+</main>
+<dialog id="model-dialog" aria-labelledby="model-title">
+  <div class="dialog-heading"><div><h2 id="model-title">选择翻译模型</h2><p>本地运行，或连接你已有的云端免费额度。</p></div><button class="icon-button close-dialog" aria-label="关闭">×</button></div>
+  <form id="model-form">
+    <div class="provider-tabs" role="group" aria-label="模型类型"><button type="button" data-provider="ollama" class="selected">Ollama 本地</button><button type="button" data-provider="gemini">Gemini 云端</button><button type="button" data-provider="openai">兼容接口</button></div>
+    <div id="provider-description" class="provider-description"></div>
+    <label class="field-label" for="model-name">模型名称</label><div class="input-with-button"><input id="model-name" list="local-models" required autocomplete="off"><datalist id="local-models"></datalist><button type="button" id="load-models" class="small-button">检测本地模型</button></div>
+    <div id="base-url-field"><label class="field-label" for="base-url">服务地址</label><input id="base-url" type="url" placeholder="http://127.0.0.1:11434" autocomplete="off"></div>
+    <div id="api-key-field" hidden><label class="field-label" for="api-key">API Key <span id="api-key-note">可选择记住密钥</span></label><input id="api-key" type="password" placeholder="粘贴你的 API Key" autocomplete="off" spellcheck="false"><label class="remember-key-row"><input id="remember-key" type="checkbox">记住 API Key，下次自动使用</label><p class="remember-key-help">勾选后由当前 Windows 账号加密保存；取消勾选并保存可清除已记住的密钥。</p></div>
+    <div class="test-result" id="test-result" role="status" hidden></div>
+    <div class="dialog-actions"><button type="button" class="secondary-button" id="test-model">测试短句翻译</button><button type="submit" class="primary-button">保存并使用此模型</button></div>
+  </form>
+</dialog>
+<dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title"><div class="dialog-heading"><div><h2 id="preview-title">文献预览</h2><p id="preview-name"></p></div><button class="icon-button close-dialog" aria-label="关闭">×</button></div><div class="preview-tabs" id="preview-tabs"></div><iframe id="pdf-preview" title="PDF 文献预览"></iframe><p class="preview-help">如果预览器未显示内容，可下载 PDF 后用本机阅读器打开。</p></dialog>
+<dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><div><h2 id="about-title">关于译页</h2><p>在成熟的开源排版引擎上，做一个顺手的阅读工具。</p></div><button class="icon-button close-dialog" aria-label="关闭">×</button></div><div class="about-content"><h3>直接调用已有项目</h3><p><a href="https://github.com/PDFMathTranslate/PDFMathTranslate-next" target="_blank" rel="noreferrer">PDFMathTranslate-next</a> 负责翻译调度与模型接入；<a href="https://github.com/funstory-ai/BabelDOC" target="_blank" rel="noreferrer">BabelDOC</a> 负责论文解析、排版及双语输出。两者采用 AGPL-3.0。译页附带完整界面与调用代码。</p><p>截图中的 Zotero 插件也可参考：<a href="https://github.com/guaguastandup/zotero-pdf2zh" target="_blank" rel="noreferrer">zotero-pdf2zh</a>。本站为独立桌面工作台，无需打开 Zotero。</p><h3>本地免费模型怎么用</h3><p>先安装 <a href="https://ollama.com/download/windows" target="_blank" rel="noreferrer">Ollama</a>，再在终端运行 <code>ollama pull qwen3:8b</code>。下载完成后，回到模型设置检测并测试。8B 模型占用较多内存，配置较低可尝试 <code>qwen3:4b</code>，翻译速度取决于硬件。</p><h3>云端免费额度</h3><p>Gemini 需要自行申请 API Key，并确认账号、地区与模型是否支持免费额度。通用兼容接口可接入其他平台；模型可免费聊天不代表其 API 免费。译页不包含模型额度，也不代为购买。</p><h3>第一版的范围</h3><p>支持英文 PDF 到简体中文。扫描 PDF 建议先 OCR。复杂公式、表格和双栏排版需要检查译文；PDF 不是可编辑源文档，保留排版并不代表每篇都能完全还原。</p><p>文献和历史记录保存在程序的 data 文件夹。使用本地 Ollama 时论文交给本机模型；选择云端时，提取的文本会发往所选服务。引擎首次运行可能联网下载字体及版面分析模型。</p><div class="version-info" id="version-info"></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body></html>

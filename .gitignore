@@ -1,0 +1,14 @@
+data/
+__pycache__/
+tests/__pycache__/
+*.log
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pdf
+tests/*.png
+tests/integration-*/
+tests/validation.json

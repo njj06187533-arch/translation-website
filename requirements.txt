@@ -1,0 +1,4 @@
+# Versions tested with the installed Zotero translation environment.
+pdf2zh-next==2.10.2
+babeldoc==0.8.2
+PyMuPDF==1.28.2
